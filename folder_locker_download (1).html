@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folder Locker — Infinity Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --green: #10b981;
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* Glow blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    opacity: 0.35;
+  }
+  .blob1 { width: 400px; height: 400px; background: #7c3aed; top: -100px; left: -100px; }
+  .blob2 { width: 300px; height: 300px; background: #06b6d4; bottom: -80px; right: -80px; }
+
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem 2.5rem;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: #a78bfa;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #7c3aed;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .lock-icon {
+    font-size: 56px;
+    margin-bottom: 1rem;
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(124,58,237,0.5));
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, #e2e8f0 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .info-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .info-value {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 0 2rem;
+  }
+
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 36px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 0 30px rgba(124,58,237,0.4);
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
+  .download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 40px rgba(124,58,237,0.6);
+  }
+
+  .download-btn:active { transform: scale(0.98); }
+
+  .download-btn svg { flex-shrink: 0; }
+
+  .success-msg {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    color: var(--green);
+    margin-bottom: 1rem;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .how-to {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: left;
+    margin-top: 1.5rem;
+  }
+
+  .how-to h3 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(124,58,237,0.2);
+    border: 1px solid rgba(124,58,237,0.4);
+    color: #a78bfa;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .footer {
+    margin-top: 2rem;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .footer a {
+    color: #a78bfa;
+    text-decoration: none;
+  }
+
+  .footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<div class="card">
+  <div class="badge">Infinity Guide</div>
+  <span class="lock-icon">🔐</span>
+  <h1>Folder Locker Script</h1>
+  <p class="subtitle">Password protect any Windows folder — no software needed.<br>Works on Windows 10 &amp; 11.</p>
+
+  <div class="info-row">
+    <div class="info-item">
+      <span class="info-label">File Type</span>
+      <span class="info-value">.txt → .bat</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Platform</span>
+      <span class="info-value">Windows</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Size</span>
+      <span class="info-value">~2 KB</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="success-msg" id="successMsg">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 18 4 13"/></svg>
+    Download started! Check your Downloads folder.
+  </div>
+
+  <a class="download-btn" id="dlBtn" href="#" onclick="downloadFile(event)">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/>
+    </svg>
+    Download locker.txt
+  </a>
+
+  <div class="how-to">
+    <h3>How to use after download</h3>
+    <div class="step"><div class="step-num">1</div><span>Open the downloaded <strong style="color:#e2e8f0">locker.txt</strong> file</span></div>
+    <div class="step"><div class="step-num">2</div><span>Find <strong style="color:#e2e8f0">YOUR-PASSWORD</strong> and replace with your own password</span></div>
+    <div class="step"><div class="step-num">3</div><span>Save the file, then rename it from <strong style="color:#e2e8f0">locker.txt</strong> → <strong style="color:#e2e8f0">locker.bat</strong></span></div>
+    <div class="step"><div class="step-num">4</div><span>Double-click <strong style="color:#e2e8f0">locker.bat</strong> to run!</span></div>
+  </div>
+
+  <div class="footer">
+    Made with ❤️ by <a href="https://youtube.com/@InfinityGuide" target="_blank">@InfinityGuide</a>
+  </div>
+</div>
+
+<script>
+const code = `@ECHO OFF
+TITLE Folder Locker - Private Vault
+COLOR 0B
+CLS
+
+:MENU
+CLS
+ECHO.
+ECHO  ===========================================
+ECHO     FOLDER LOCKER - Private Vault v2.0
+ECHO  ===========================================
+ECHO.
+IF EXIST "Private" (
+    ECHO   Status : [UNLOCKED] Folder is visible
+) ELSE IF EXIST "Control Panel.{21EC2020-3AEA-1069-A2DD-08002B30309D}" (
+    ECHO   Status : [LOCKED] Folder is hidden
+) ELSE (
+    ECHO   Status : [NOT CREATED] No private folder found
+)
+ECHO.
+ECHO   [1] Lock Private Folder
+ECHO   [2] Unlock Private Folder
+ECHO   [3] Create Private Folder
+ECHO   [4] Exit
+ECHO.
+ECHO  ===========================================
+SET /P "choice=  Select an option (1-4): "
+
+IF "%choice%"=="1" GOTO LOCK_PROMPT
+IF "%choice%"=="2" GOTO UNLOCK_PROMPT
+IF "%choice%"=="3" GOTO CREATE
+IF "%choice%"=="4" GOTO EXIT
+ECHO.
+ECHO   [!] Invalid option. Please choose 1-4.
+TIMEOUT /T 2 /NOBREAK >NUL
+GOTO MENU
+
+:LOCK_PROMPT
+CLS
+ECHO.
+ECHO  ===========================================
+ECHO     LOCK FOLDER
+ECHO  ===========================================
+IF NOT EXIST "Private" (
+    ECHO.
+    ECHO   [!] No unlocked folder found to lock.
+    TIMEOUT /T 2 /NOBREAK >NUL
+    GOTO MENU
+)
+ECHO.
+ECHO   This will hide your Private folder.
+ECHO.
+SET /P "confirm=  Are you sure? (Y/N): "
+IF /I "%confirm%"=="Y" GOTO LOCK
+GOTO MENU
+
+:LOCK
+ECHO.
+ECHO   Locking folder...
+REN "Private" "Control Panel.{21EC2020-3AEA-1069-A2DD-08002B30309D}"
+ATTRIB +H +S "Control Panel.{21EC2020-3AEA-1069-A2DD-08002B30309D}"
+ECHO   [OK] Folder locked and hidden successfully.
+TIMEOUT /T 2 /NOBREAK >NUL
+GOTO MENU
+
+:UNLOCK_PROMPT
+CLS
+ECHO.
+ECHO  ===========================================
+ECHO     UNLOCK FOLDER
+ECHO  ===========================================
+IF NOT EXIST "Control Panel.{21EC2020-3AEA-1069-A2DD-08002B30309D}" (
+    ECHO.
+    ECHO   [!] No locked folder found to unlock.
+    TIMEOUT /T 2 /NOBREAK >NUL
+    GOTO MENU
+)
+ECHO.
+SET /P "pass=  Enter password: "
+IF NOT "%pass%"=="YOUR-PASSWORD" GOTO FAIL
+ECHO.
+ECHO   Unlocking folder...
+ATTRIB -H -S "Control Panel.{21EC2020-3AEA-1069-A2DD-08002B30309D}"
+REN "Control Panel.{21EC2020-3AEA-1069-A2DD-08002B30309D}" "Private"
+ECHO   [OK] Folder unlocked successfully.
+TIMEOUT /T 2 /NOBREAK >NUL
+GOTO MENU
+
+:FAIL
+ECHO.
+ECHO   [X] Incorrect password. Access denied.
+TIMEOUT /T 2 /NOBREAK >NUL
+GOTO MENU
+
+:CREATE
+CLS
+ECHO.
+ECHO  ===========================================
+ECHO     CREATE FOLDER
+ECHO  ===========================================
+IF EXIST "Private" (
+    ECHO.
+    ECHO   [!] Private folder already exists.
+    TIMEOUT /T 2 /NOBREAK >NUL
+    GOTO MENU
+)
+IF EXIST "Control Panel.{21EC2020-3AEA-1069-A2DD-08002B30309D}" (
+    ECHO.
+    ECHO   [!] A locked vault already exists. Unlock it first.
+    TIMEOUT /T 2 /NOBREAK >NUL
+    GOTO MENU
+)
+ECHO.
+MD Private
+ECHO   [OK] Private folder created successfully.
+TIMEOUT /T 2 /NOBREAK >NUL
+GOTO MENU
+
+:EXIT
+ECHO.
+ECHO   Goodbye!
+TIMEOUT /T 1 /NOBREAK >NUL
+EXIT`;
+
+function downloadFile(e) {
+  e.preventDefault();
+  const blob = new Blob([code], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'locker.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+
+  const msg = document.getElementById('successMsg');
+  msg.style.display = 'flex';
+  setTimeout(() => msg.style.display = 'none', 4000);
+}
+</script>
+</body>
+</html>
